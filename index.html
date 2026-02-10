@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Trapventure - A Devilish Platformer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: #0a0a0f;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Rajdhani', sans-serif;
+            overflow: hidden;
+            touch-action: none;
+        }
+        
+        /* ============================================ */
+        /* ANIMATED BACKGROUND */
+        /* ============================================ */
+        #animatedBg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: linear-gradient(135deg, #0a0a0f 0%, #1a0a2e 25%, #16213e 50%, #0f3460 75%, #1a0a2e 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .bg-particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        .particle {
+            position: absolute;
+            background: rgba(233, 69, 96, 0.3);
+            border-radius: 50%;
+            animation: float linear infinite;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* ============================================ */
+        /* HOMEPAGE */
+        /* ============================================ */
+        #homepage {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(10, 10, 15, 0.8);
+            backdrop-filter: blur(10px);
+        }
+        
+        #homepage.hidden {
+            display: none;
+        }
+        
+        .logo-container {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: logoEntrance 1s ease-out;
+        }
+        
+        @keyframes logoEntrance {
+            0% {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            100% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .game-logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 72px;
+            font-weight: 900;
+            color: #e94560;
+            text-shadow: 
+                0 0 10px rgba(233, 69, 96, 0.8),
+                0 0 20px rgba(233, 69, 96, 0.6),
+                0 0 30px rgba(233, 69, 96, 0.4),
+                0 5px 10px rgba(0, 0, 0, 0.8);
+            letter-spacing: 5px;
+            animation: glow 2s ease-in-out infinite;
+        }
+        
+        @keyframes glow {
+            0%, 100% {
+                text-shadow: 
+                    0 0 10px rgba(233, 69, 96, 0.8),
+                    0 0 20px rgba(233, 69, 96, 0.6),
+                    0 0 30px rgba(233, 69, 96, 0.4),
+                    0 5px 10px rgba(0, 0, 0, 0.8);
+            }
+            50% {
+                text-shadow: 
+                    0 0 20px rgba(233, 69, 96, 1),
+                    0 0 30px rgba(233, 69, 96, 0.8),
+                    0 0 40px rgba(233, 69, 96, 0.6),
+                    0 5px 10px rgba(0, 0, 0, 0.8);
+            }
+        }
+        
+        .game-subtitle {
+            font-size: 20px;
+            color: #fff;
+            margin-top: 10px;
+            opacity: 0.8;
+            letter-spacing: 3px;
+        }
+        
+        .menu-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            animation: menuEntrance 1s ease-out 0.3s both;
+        }
+        
+        @keyframes menuEntrance {
+            0% {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            100% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .menu-btn {
+            background: linear-gradient(135deg, #e94560 0%, #c72c41 100%);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            color: white;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            padding: 20px 60px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 
+                0 5px 15px rgba(233, 69, 96, 0.4),
+                inset 0 -3px 10px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .menu-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .menu-btn:hover::before {
+            left: 100%;
+        }
+        
+        .menu-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 
+                0 8px 25px rgba(233, 69, 96, 0.6),
+                inset 0 -3px 10px rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .menu-btn:active {
+            transform: translateY(0) scale(1);
+            box-shadow: 
+                0 3px 10px rgba(233, 69, 96, 0.4),
+                inset 0 -3px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .menu-btn-secondary {
+            background: linear-gradient(135deg, #16213e 0%, #0f3460 100%);
+            font-size: 18px;
+            padding: 15px 40px;
+        }
+        
+        .menu-btn-secondary:hover {
+            box-shadow: 
+                0 8px 25px rgba(15, 52, 96, 0.6),
+                inset 0 -3px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* ============================================ */
+        /* GAME CONTAINER */
+        /* ============================================ */
+        #gameContainer {
+            position: relative;
+            max-width: 100vw;
+            max-height: 100vh;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            z-index: 10;
+        }
+        
+        #gameContainer.active {
+            display: flex;
+        }
+        
+        #gameCanvas {
+            display: block;
+            background: rgba(15, 52, 96, 0.3);
+            border: 3px solid rgba(233, 69, 96, 0.5);
+            border-radius: 10px;
+            box-shadow: 
+                0 0 30px rgba(233, 69, 96, 0.3),
+                inset 0 0 50px rgba(0, 0, 0, 0.5);
+        }
+        
+        /* ============================================ */
+        /* IN-GAME UI */
+        /* ============================================ */
+        #ui {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.9);
+            pointer-events: none;
+            z-index: 20;
+        }
+        
+        #title {
+            font-size: 32px;
+            font-weight: 900;
+            text-align: center;
+            color: #e94560;
+            margin-bottom: 10px;
+            letter-spacing: 3px;
+            text-shadow: 
+                0 0 10px rgba(233, 69, 96, 0.8),
+                2px 2px 8px rgba(0, 0, 0, 0.9);
+        }
+        
+        #stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 18px;
+            font-weight: 600;
+            background: rgba(10, 10, 15, 0.7);
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: 2px solid rgba(233, 69, 96, 0.3);
+            backdrop-filter: blur(5px);
+        }
+        
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-item.updated {
+            animation: statUpdate 0.5s ease-out;
+        }
+        
+        @keyframes statUpdate {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        .stat-label {
+            color: #e94560;
+            font-weight: 700;
+        }
+        
+        .stat-value {
+            color: #fff;
+            font-size: 20px;
+        }
+        
+        .lives-container {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+        
+        .heart {
+            font-size: 20px;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+        
+        .heart.active {
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+        
+        .heart.lost {
+            opacity: 0.3;
+            filter: grayscale(100%);
+        }
+        
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        #pauseBtn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(233, 69, 96, 0.8);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 8px;
+            color: white;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            padding: 10px 20px;
+            cursor: pointer;
+            pointer-events: all;
+            transition: all 0.3s ease;
+            z-index: 20;
+        }
+        
+        #pauseBtn:hover {
+            background: rgba(233, 69, 96, 1);
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(233, 69, 96, 0.5);
+        }
+        
+        #musicBtn {
+            position: absolute;
+            top: 15px;
+            right: 100px;
+            background: rgba(15, 52, 96, 0.8);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 8px;
+            color: white;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 20px;
+            padding: 10px 15px;
+            cursor: pointer;
+            pointer-events: all;
+            transition: all 0.3s ease;
+            z-index: 20;
+            min-width: 50px;
+        }
+        
+        #musicBtn:hover {
+            background: rgba(15, 52, 96, 1);
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(15, 52, 96, 0.5);
+        }
+        
+        /* ============================================ */
+        /* TOUCH CONTROLS */
+        /* ============================================ */
+        #touchControls {
+            position: absolute;
+            bottom: 30px;
+            left: 0;
+            right: 0;
+            display: none;
+            justify-content: space-between;
+            padding: 0 30px;
+            z-index: 20;
+        }
+        
+        .touch-btn {
+            background: linear-gradient(135deg, rgba(233, 69, 96, 0.9) 0%, rgba(199, 44, 65, 0.9) 100%);
+            border: 3px solid rgba(255, 255, 255, 0.6);
+            border-radius: 15px;
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            padding: 20px;
+            min-width: 80px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            cursor: pointer;
+            touch-action: none;
+            transition: all 0.2s ease;
+            box-shadow: 
+                0 5px 15px rgba(233, 69, 96, 0.5),
+                inset 0 -3px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .touch-btn:active {
+            background: linear-gradient(135deg, rgba(233, 69, 96, 1) 0%, rgba(199, 44, 65, 1) 100%);
+            transform: scale(0.95);
+            box-shadow: 
+                0 3px 10px rgba(233, 69, 96, 0.7),
+                inset 0 -3px 10px rgba(0, 0, 0, 0.5);
+        }
+        
+        .touch-btn-small {
+            min-width: 60px;
+            min-height: 60px;
+            font-size: 24px;
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.9) 0%, rgba(0, 200, 100, 0.9) 100%);
+        }
+        
+        .touch-btn-small:active {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 1) 0%, rgba(0, 200, 100, 1) 100%);
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 20px;
+        }
+        
+        #restartBtn {
+            position: absolute;
+            top: 70px;
+            right: 30px;
+            background: linear-gradient(135deg, rgba(233, 69, 96, 0.9) 0%, rgba(199, 44, 65, 0.9) 100%);
+            border: 3px solid rgba(255, 255, 255, 0.6);
+            border-radius: 10px;
+            color: white;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            padding: 12px 20px;
+            display: none;
+            z-index: 20;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(233, 69, 96, 0.5);
+        }
+        
+        #restartBtn:active {
+            transform: scale(0.95);
+        }
+        
+        /* ============================================ */
+        /* MODAL / PAUSE SCREEN */
+        /* ============================================ */
+        #modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(10px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+        }
+        
+        #modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #16213e 0%, #0f3460 100%);
+            border: 3px solid rgba(233, 69, 96, 0.5);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.8);
+            animation: modalSlideIn 0.4s ease-out;
+        }
+        
+        @keyframes modalSlideIn {
+            0% {
+                transform: translateY(-50px) scale(0.9);
+                opacity: 0;
+            }
+            100% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .modal-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 36px;
+            font-weight: 900;
+            color: #e94560;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(233, 69, 96, 0.8);
+        }
+        
+        .modal-text {
+            font-size: 18px;
+            color: #fff;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .modal-stats {
+            margin: 20px 0;
+        }
+        
+        .stat-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+            font-size: 20px;
+            color: #fff;
+        }
+        
+        .stat-icon {
+            font-size: 28px;
+        }
+        
+        .modal-message {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(233, 69, 96, 0.2);
+            border-radius: 10px;
+            font-size: 16px;
+            color: #e94560;
+            font-weight: 600;
+        }
+        
+        .victory-message {
+            font-size: 22px;
+            color: #ffd700;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        /* ============================================ */
+        /* TOAST NOTIFICATIONS */
+        /* ============================================ */
+        .toast {
+            position: fixed;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: linear-gradient(135deg, rgba(233, 69, 96, 0.95) 0%, rgba(199, 44, 65, 0.95) 100%);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+            z-index: 300;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+        
+        .toast.success {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.95) 0%, rgba(0, 200, 100, 0.95) 100%);
+        }
+        
+        .toast.warning {
+            background: linear-gradient(135deg, rgba(255, 165, 0, 0.95) 0%, rgba(255, 140, 0, 0.95) 100%);
+        }
+        
+        /* ============================================ */
+        /* RESPONSIVE */
+        /* ============================================ */
+        @media (max-width: 768px) {
+            .game-logo {
+                font-size: 48px;
+            }
+            .game-subtitle {
+                font-size: 16px;
+            }
+            .menu-btn {
+                font-size: 20px;
+                padding: 18px 40px;
+            }
+            .menu-btn-secondary {
+                font-size: 16px;
+                padding: 12px 30px;
+            }
+            #title {
+                font-size: 24px;
+            }
+            #stats {
+                font-size: 14px;
+                padding: 8px 15px;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            .stat-value {
+                font-size: 16px;
+            }
+            .heart {
+                font-size: 16px;
+            }
+            .touch-btn {
+                min-width: 70px;
+                min-height: 70px;
+                font-size: 24px;
+            }
+            .modal-content {
+                padding: 30px 20px;
+            }
+            .modal-title {
+                font-size: 28px;
+            }
+            .stat-row {
+                font-size: 16px;
+            }
+            .stat-icon {
+                font-size: 22px;
+            }
+        }
+        
+        @media (hover: none) and (pointer: coarse) {
+            #touchControls {
+                display: flex !important;
+            }
+            #restartBtn {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div id="animatedBg">
+        <div class="bg-particles" id="particleContainer"></div>
+    </div>
+    
+    <!-- Homepage -->
+    <div id="homepage">
+        <div class="logo-container">
+            <div class="game-logo">TRAPVENTURE</div>
+            <div class="game-subtitle">A DEVILISH PLATFORMER</div>
+        </div>
+        <div class="menu-container">
+            <button class="menu-btn" id="playBtn">Play Game</button>
+            <button class="menu-btn menu-btn-secondary" id="controlsBtn">Controls</button>
+        </div>
+    </div>
+    
+    <!-- Game Container -->
+    <div id="gameContainer">
+        <div id="ui">
+            <div id="title">TRAPVENTURE</div>
+            <div id="stats">
+                <div class="stat-item">
+                    <span class="stat-label">LEVEL</span>
+                    <span class="stat-value" id="levelDisplay">1</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">LIVES</span>
+                    <div id="livesContainer" class="lives-container"></div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">COINS</span>
+                    <span class="stat-value" id="coinDisplay">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">DEATHS</span>
+                    <span class="stat-value" id="deathCounter">0</span>
+                </div>
+            </div>
+        </div>
+        <button id="pauseBtn">MENU</button>
+        <button id="musicBtn">🔊</button>
+        <canvas id="gameCanvas"></canvas>
+        <button id="restartBtn">↻</button>
+        <div id="touchControls">
+            <div class="btn-group">
+                <button id="leftBtn" class="touch-btn">◄</button>
+                <button id="rightBtn" class="touch-btn">►</button>
+            </div>
+            <div class="btn-group">
+                <button id="jumpBtn" class="touch-btn">▲</button>
+                <button id="dashBtn" class="touch-btn touch-btn-small">⚡</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal / Pause Screen -->
+    <div id="modal">
+        <div class="modal-content">
+            <div class="modal-title" id="modalTitle">PAUSED</div>
+            <div class="modal-text" id="modalText">
+                Desktop: Arrow Keys/WASD to move<br>
+                Space/W/Up to jump | R to restart
+            </div>
+            <div class="modal-buttons">
+                <button class="menu-btn" id="resumeBtn">Resume</button>
+                <button class="menu-btn menu-btn-secondary" id="mainMenuBtn">Main Menu</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+    
+    <script src="game.js"></script>
+</body>
+</html>
