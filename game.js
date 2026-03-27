@@ -66,6 +66,15 @@ const PLAYER_SIZE = 30;
 const DASH_SPEED = 12;
 const DASH_DURATION = 10;
 
+// ============================================
+// DIFFICULTY SETTINGS
+// ============================================
+const DIFFICULTIES = {
+    easy:   { label: '🌿 EASY',   lives: 3, trapSpeedMult: 0.6, hiddenDelay: 90 },
+    medium: { label: '⚔️ MED',    lives: 3, trapSpeedMult: 1.0, hiddenDelay: 60 },
+    hard:   { label: '💀 HARD',   lives: 3, trapSpeedMult: 1.6, hiddenDelay: 35 }
+};
+
 // Game progression
 let gameProgress = {
     unlockedLevels: 1,
@@ -275,7 +284,13 @@ let gameState = {
     backgroundOffset: 0, // For parallax effect
     currentCheckpoint: null,
     canDash: true,
-    dashCooldown: 0
+    dashCooldown: 0,
+    // Character customization
+    playerColor: '#00ff88',
+    playerShape: 'square',
+    // Difficulty
+    difficulty: 'medium',
+    retries: 2
 };
 
 // ============================================
@@ -456,7 +471,7 @@ class Player {
             this.velocityY = JUMP_FORCE;
             this.onGround = false;
             // Jump particle effect
-            createParticleBurst(this.x + this.width / 2, this.y + this.height, '#00ff88', 8);
+            createParticleBurst(this.x + this.width / 2, this.y + this.height, gameState.playerColor, 8);
             audioManager.playJump();
         }
     }
@@ -495,11 +510,14 @@ class Player {
     }
     
     draw() {
+        const color = gameState.playerColor;
+        const shape = gameState.playerShape;
+
         // Draw trail
         this.trailParticles.forEach(p => {
             ctx.save();
             ctx.globalAlpha = p.alpha * 0.3;
-            ctx.fillStyle = '#00ff88';
+            ctx.fillStyle = color;
             ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
             ctx.restore();
         });
@@ -508,19 +526,30 @@ class Player {
         
         // Glow effect when alive
         if (this.alive) {
-            ctx.shadowColor = '#00ff88';
+            ctx.shadowColor = color;
             ctx.shadowBlur = 20;
         }
         
         // Hit flash effect
-        if (this.hitFlash > 0) {
-            ctx.fillStyle = '#ffffff';
+        const bodyColor = this.hitFlash > 0 ? '#ffffff' : (this.alive ? color : '#ff0044');
+        ctx.fillStyle = bodyColor;
+
+        // Draw body based on shape
+        if (shape === 'circle') {
+            ctx.beginPath();
+            ctx.arc(this.x + this.width / 2, this.y + this.height / 2, this.width / 2, 0, Math.PI * 2);
+            ctx.fill();
+        } else if (shape === 'triangle') {
+            ctx.beginPath();
+            ctx.moveTo(this.x + this.width / 2, this.y);
+            ctx.lineTo(this.x + this.width, this.y + this.height);
+            ctx.lineTo(this.x, this.y + this.height);
+            ctx.closePath();
+            ctx.fill();
         } else {
-            ctx.fillStyle = this.alive ? '#00ff88' : '#ff0044';
+            // square (default)
+            ctx.fillRect(this.x, this.y, this.width, this.height);
         }
-        
-        // Body
-        ctx.fillRect(this.x, this.y, this.width, this.height);
         
         // Character details (stick figure style)
         if (this.alive) {
@@ -533,13 +562,10 @@ class Player {
             
             // Mouth (changes based on state)
             if (!this.onGround) {
-                // Surprised mouth when jumping
                 ctx.fillRect(this.x + 13, this.y + 20, 4, 4);
             } else if (this.velocityX !== 0) {
-                // Happy mouth when moving
                 ctx.fillRect(this.x + 10, this.y + 20, 10, 2);
             } else {
-                // Neutral mouth
                 ctx.fillRect(this.x + 12, this.y + 20, 6, 2);
             }
             
@@ -682,7 +708,8 @@ class Trap {
     update() {
         if (this.type === 'hidden') {
             this.timer++;
-            if (this.timer > 60 && !this.activated) {
+            const delay = DIFFICULTIES[gameState.difficulty].hiddenDelay;
+            if (this.timer > delay && !this.activated) {
                 this.visible = true;
                 this.activated = true;
                 audioManager.playTrapActivate();
@@ -690,14 +717,16 @@ class Trap {
         }
         
         if (this.type === 'moving') {
-            this.x += 2 * this.direction;
+            const spd = 2 * DIFFICULTIES[gameState.difficulty].trapSpeedMult;
+            this.x += spd * this.direction;
             if (Math.abs(this.x - this.originalX) > this.moveRange) {
                 this.direction *= -1;
             }
         }
         
         if (this.type === 'movingVertical') {
-            this.y += 2 * this.direction;
+            const spd = 2 * DIFFICULTIES[gameState.difficulty].trapSpeedMult;
+            this.y += spd * this.direction;
             if (Math.abs(this.y - this.originalY) > this.moveRange) {
                 this.direction *= -1;
             }
@@ -907,6 +936,7 @@ class Collectible {
         gameState.levelCoins += this.value;
         createParticleBurst(this.x + this.width / 2, this.y + this.height / 2, '#ffd700', 10);
         updateUI();
+        saveProgress();
     }
     
     draw() {
@@ -1217,11 +1247,13 @@ function updateUI() {
     const deathEl = document.getElementById('deathCounter');
     const coinEl = document.getElementById('coinDisplay');
     const livesContainer = document.getElementById('livesContainer');
+    const diffEl = document.getElementById('diffDisplay');
     
     // Update values
     levelEl.textContent = gameState.currentLevel + 1;
     deathEl.textContent = gameState.deaths;
     coinEl.textContent = gameState.coins;
+    if (diffEl) diffEl.textContent = DIFFICULTIES[gameState.difficulty].label;
     
     // Update lives display
     livesContainer.innerHTML = '';
@@ -1290,6 +1322,9 @@ function showLevelCompleteModal(timeTaken) {
     document.getElementById('nextLevelBtn').addEventListener('click', () => {
         modal.classList.remove('active');
         gameState.gamePaused = false;
+        gameState.lives = gameState.maxLives; // Reset lives on each new level
+        saveProgress(); // save coins + level reached
+        updateUI();
         loadLevel(gameState.currentLevel + 1);
     });
     
@@ -1310,7 +1345,9 @@ function showGameOverModal() {
     const modalTitle = document.getElementById('modalTitle');
     const modalText = document.getElementById('modalText');
     const modalButtons = document.querySelector('.modal-buttons');
-    
+
+    const hasRetries = gameState.retries > 0;
+
     modalTitle.textContent = '💀 OUT OF LIVES!';
     modalText.innerHTML = `
         <div class="modal-stats">
@@ -1323,26 +1360,46 @@ function showGameOverModal() {
                 <span>Total Deaths: ${gameState.deaths}</span>
             </div>
             <div class="modal-message">
-                The level will restart with full lives!
+                ${hasRetries
+                    ? `Retries left: ${gameState.retries} — restart this level with full lives!`
+                    : 'No retries left! Restarting from Level 1...'}
             </div>
         </div>
     `;
-    
-    modalButtons.innerHTML = `
-        <button class="menu-btn" id="retryLevelBtn">Retry Level</button>
-        <button class="menu-btn menu-btn-secondary" id="quitToMenuBtn">Main Menu</button>
-    `;
-    
-    modal.classList.add('active');
-    
-    // Add event listeners
-    document.getElementById('retryLevelBtn').addEventListener('click', () => {
-        modal.classList.remove('active');
-        gameState.gamePaused = false;
-        gameState.lives = gameState.maxLives; // Only reset lives when player chooses to retry
-        loadLevel(gameState.currentLevel);
-    });
-    
+
+    if (hasRetries) {
+        modalButtons.innerHTML = `
+            <button class="menu-btn" id="retryLevelBtn">Retry (${gameState.retries} left)</button>
+            <button class="menu-btn menu-btn-secondary" id="quitToMenuBtn">Main Menu</button>
+        `;
+        modal.classList.add('active');
+
+        document.getElementById('retryLevelBtn').addEventListener('click', () => {
+            modal.classList.remove('active');
+            gameState.gamePaused = false;
+            gameState.retries--;
+            gameState.lives = gameState.maxLives;
+            loadLevel(gameState.currentLevel);
+        });
+    } else {
+        // No retries left — show message then auto-reset to level 1
+        modalButtons.innerHTML = `
+            <button class="menu-btn" id="restartFromOneBtn">Back to Level 1</button>
+            <button class="menu-btn menu-btn-secondary" id="quitToMenuBtn">Main Menu</button>
+        `;
+        modal.classList.add('active');
+
+        document.getElementById('restartFromOneBtn').addEventListener('click', () => {
+            modal.classList.remove('active');
+            gameState.gamePaused = false;
+            gameState.retries = 2;
+            gameState.lives = gameState.maxLives;
+            gameState.deaths = 0;
+            gameState.currentLevel = 0;
+            loadLevel(0);
+        });
+    }
+
     document.getElementById('quitToMenuBtn').addEventListener('click', () => {
         modal.classList.remove('active');
         showHomepage();
@@ -1350,6 +1407,7 @@ function showGameOverModal() {
         gameState.currentLevel = 0;
         gameState.deaths = 0;
         gameState.lives = gameState.maxLives;
+        gameState.retries = 2;
         updateUI();
     });
 }
@@ -1436,16 +1494,24 @@ function showHomepage() {
     gameState.gamePaused = false;
 }
 
-function startGame() {
+function startGame(difficulty = 'medium') {
+    gameState.difficulty = difficulty;
+    gameState.maxLives = DIFFICULTIES[difficulty].lives;
     homepage.classList.add('hidden');
     gameContainer.classList.add('active');
     gameState.gameStarted = true;
     gameState.gamePaused = false;
     gameState.lives = gameState.maxLives;
+    gameState.deaths = 0;
+    gameState.retries = 2;
+    // Restore saved coins and resume from last saved level for this difficulty
+    const saved = JSON.parse(localStorage.getItem('trapventure') || '{}');
+    gameState.coins = saved.coins || 0;
+    const resumeLevel = (saved.bestLevels && saved.bestLevels[difficulty]) || 0;
+    gameState.currentLevel = resumeLevel;
     audioManager.startBackgroundMusic();
-    if (gameState.currentLevel === 0 && gameState.deaths === 0) {
-        loadLevel(0);
-    }
+    updateUI();
+    loadLevel(resumeLevel);
 }
 
 function pauseGame() {
@@ -1474,7 +1540,26 @@ function showControls() {
 }
 
 // Button event listeners
-playBtn.addEventListener('click', startGame);
+playBtn.addEventListener('click', () => {
+    document.getElementById('difficultyScreen').classList.remove('hidden');
+});
+
+document.getElementById('easyBtn').addEventListener('click', () => {
+    document.getElementById('difficultyScreen').classList.add('hidden');
+    startGame('easy');
+});
+document.getElementById('mediumBtn').addEventListener('click', () => {
+    document.getElementById('difficultyScreen').classList.add('hidden');
+    startGame('medium');
+});
+document.getElementById('hardBtn').addEventListener('click', () => {
+    document.getElementById('difficultyScreen').classList.add('hidden');
+    startGame('hard');
+});
+document.getElementById('diffBackBtn').addEventListener('click', () => {
+    document.getElementById('difficultyScreen').classList.add('hidden');
+});
+
 controlsBtn.addEventListener('click', showControls);
 pauseBtn.addEventListener('click', pauseGame);
 resumeBtn.addEventListener('click', resumeGame);
@@ -1718,6 +1803,204 @@ function gameLoop() {
     draw();
     requestAnimationFrame(gameLoop);
 }
+
+// ============================================
+// CHARACTER CUSTOMIZATION / SKIN SHOP
+// ============================================
+
+// All skins definition
+const SKINS = [
+    // --- FREE ---
+    { id: 'default',   label: 'Classic',   color: '#00ff88', shape: 'square',   price: 0,   emoji: null },
+    { id: 'redbox',    label: 'Danger',    color: '#e94560', shape: 'square',   price: 0,   emoji: null },
+    { id: 'blueball',  label: 'Orb',       color: '#6b9eff', shape: 'circle',   price: 0,   emoji: null },
+    // --- PREMIUM ---
+    { id: 'gold',      label: 'Gold',      color: '#ffd700', shape: 'square',   price: 10,  emoji: '✨' },
+    { id: 'pink',      label: 'Bubblegum', color: '#ff6bff', shape: 'circle',   price: 15,  emoji: '🌸' },
+    { id: 'fire',      label: 'Fire',      color: '#ff9f43', shape: 'triangle', price: 20,  emoji: '🔥' },
+    { id: 'ice',       label: 'Ice',       color: '#00ffff', shape: 'circle',   price: 25,  emoji: '❄️' },
+    { id: 'ghost',     label: 'Ghost',     color: '#ffffff', shape: 'circle',   price: 30,  emoji: '👻' },
+    { id: 'shadow',    label: 'Shadow',    color: '#9b59b6', shape: 'square',   price: 40,  emoji: '🌑' },
+    { id: 'blade',     label: 'Blade',     color: '#e74c3c', shape: 'triangle', price: 50,  emoji: '⚔️' },
+];
+
+// Owned skins (free ones start owned)
+let ownedSkins = new Set(['default', 'redbox', 'blueball']);
+let selectedSkinId = 'default';
+
+// ============================================
+// SAVE / LOAD PROGRESS (localStorage)
+// ============================================
+function saveProgress() {
+    const existing = JSON.parse(localStorage.getItem('trapventure') || '{}');
+    const bestLevels = existing.bestLevels || {};
+    // update best level for current difficulty
+    const diff = gameState.difficulty;
+    if (diff && (bestLevels[diff] === undefined || gameState.currentLevel > bestLevels[diff])) {
+        bestLevels[diff] = gameState.currentLevel;
+    }
+    const data = {
+        coins: gameState.coins,
+        ownedSkins: [...ownedSkins],
+        selectedSkinId,
+        playerColor: gameState.playerColor,
+        playerShape: gameState.playerShape,
+        bestLevels
+    };
+    localStorage.setItem('trapventure', JSON.stringify(data));
+}
+
+function loadProgress() {
+    try {
+        const raw = localStorage.getItem('trapventure');
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.coins != null)      gameState.coins = data.coins;
+        if (data.ownedSkins)         ownedSkins = new Set(data.ownedSkins);
+        if (data.selectedSkinId)     selectedSkinId = data.selectedSkinId;
+        if (data.playerColor)        gameState.playerColor = data.playerColor;
+        if (data.playerShape)        gameState.playerShape = data.playerShape;
+        // store bestLevels on gameProgress so startGame can use it
+        if (data.bestLevels)         gameProgress.bestLevels = data.bestLevels;
+    } catch(e) {}
+}
+
+// Load on startup
+loadProgress();
+
+function drawSkinCanvas(canvas, skin) {
+    const c = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    c.clearRect(0, 0, w, h);
+    const s = 28, ox = (w - s) / 2, oy = (h - s) / 2;
+    c.save();
+    c.shadowColor = skin.color;
+    c.shadowBlur = 10;
+    c.fillStyle = skin.color;
+    if (skin.shape === 'circle') {
+        c.beginPath();
+        c.arc(w / 2, h / 2, s / 2, 0, Math.PI * 2);
+        c.fill();
+    } else if (skin.shape === 'triangle') {
+        c.beginPath();
+        c.moveTo(w / 2, oy);
+        c.lineTo(ox + s, oy + s);
+        c.lineTo(ox, oy + s);
+        c.closePath();
+        c.fill();
+    } else {
+        c.fillRect(ox, oy, s, s);
+    }
+    // Eyes
+    c.fillStyle = 'rgba(0,0,0,0.7)';
+    c.fillRect(ox + 7, oy + 7, 4, 4);
+    c.fillRect(ox + 17, oy + 7, 4, 4);
+    c.restore();
+}
+
+function buildSkinShop() {
+    const freeGrid  = document.getElementById('freeSkinGrid');
+    const paidGrid  = document.getElementById('paidSkinGrid');
+    freeGrid.innerHTML = '';
+    paidGrid.innerHTML = '';
+
+    SKINS.forEach(skin => {
+        const owned   = ownedSkins.has(skin.id);
+        const isFree  = skin.price === 0;
+        const isSelected = skin.id === selectedSkinId;
+
+        const card = document.createElement('div');
+        card.className = 'skin-card' + (isSelected ? ' selected' : '') + (!owned ? ' locked' : '');
+        card.dataset.id = skin.id;
+
+        // Preview canvas
+        const preview = document.createElement('div');
+        preview.className = 'skin-preview';
+        const cvs = document.createElement('canvas');
+        cvs.className = 'skin-canvas';
+        cvs.width = 44; cvs.height = 44;
+        drawSkinCanvas(cvs, skin);
+        preview.appendChild(cvs);
+
+        // Lock icon for unowned paid skins
+        if (!owned) {
+            const lock = document.createElement('span');
+            lock.className = 'lock-icon';
+            lock.textContent = '🔒';
+            preview.appendChild(lock);
+        }
+
+        // Emoji badge for premium
+        if (skin.emoji && owned) {
+            const badge = document.createElement('span');
+            badge.style.cssText = 'position:absolute;top:2px;right:4px;font-size:12px;';
+            badge.textContent = skin.emoji;
+            preview.appendChild(badge);
+        }
+
+        card.appendChild(preview);
+
+        // Label
+        const label = document.createElement('div');
+        label.className = 'skin-label';
+        label.textContent = skin.label;
+        card.appendChild(label);
+
+        // Price / owned tag
+        const priceEl = document.createElement('div');
+        priceEl.className = 'skin-price' + (owned ? ' owned' : '');
+        if (isFree) {
+            priceEl.textContent = owned ? '✓ Free' : 'Free';
+        } else {
+            priceEl.innerHTML = owned ? '✓ Owned' : `🪙 ${skin.price}`;
+        }
+        card.appendChild(priceEl);
+
+        card.addEventListener('click', () => {
+            if (owned) {
+                selectedSkinId = skin.id;
+                gameState.playerColor = skin.color;
+                gameState.playerShape = skin.shape;
+                saveProgress();
+                buildSkinShop();
+            } else {
+                // Try to buy
+                if (gameState.coins >= skin.price) {
+                    gameState.coins -= skin.price;
+                    ownedSkins.add(skin.id);
+                    selectedSkinId = skin.id;
+                    gameState.playerColor = skin.color;
+                    gameState.playerShape = skin.shape;
+                    saveProgress();
+                    updateUI();
+                    buildSkinShop();
+                    showToast(`${skin.emoji || '✨'} ${skin.label} unlocked!`, 'success');
+                } else {
+                    showToast(`Need ${skin.price - gameState.coins} more coins!`, 'warning');
+                }
+            }
+        });
+
+        (isFree ? freeGrid : paidGrid).appendChild(card);
+    });
+
+    // Update coin display in shop
+    const shopCoins = document.getElementById('shopCoinCount');
+    if (shopCoins) shopCoins.textContent = gameState.coins;
+}
+
+const customizeBtn  = document.getElementById('customizeBtn');
+const customizeScreen = document.getElementById('customizeScreen');
+const saveCosmeticBtn = document.getElementById('saveCosmeticBtn');
+
+customizeBtn.addEventListener('click', () => {
+    buildSkinShop();
+    customizeScreen.classList.remove('hidden');
+});
+
+saveCosmeticBtn.addEventListener('click', () => {
+    customizeScreen.classList.add('hidden');
+});
 
 // ============================================
 // START GAME

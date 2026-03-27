@@ -676,6 +676,135 @@
             }
         }
         
+        /* ============================================ */
+        /* DIFFICULTY SCREEN */
+        /* ============================================ */
+        #difficultyScreen.hidden { display: none !important; }
+
+        .diff-btn {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: rgba(0, 200, 100, 0.1);
+            border: 2px solid rgba(0, 200, 100, 0.4);
+            border-radius: 14px;
+            color: #fff;
+            padding: 16px 20px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-align: left;
+            width: 100%;
+        }
+        .diff-btn:hover { background: rgba(0, 200, 100, 0.25); border-color: rgba(0, 200, 100, 0.8); transform: translateX(4px); }
+        .diff-btn-medium { background: rgba(255, 165, 0, 0.1); border-color: rgba(255, 165, 0, 0.4); }
+        .diff-btn-medium:hover { background: rgba(255, 165, 0, 0.25); border-color: rgba(255, 165, 0, 0.8); }
+        .diff-btn-hard { background: rgba(233, 69, 96, 0.1); border-color: rgba(233, 69, 96, 0.4); }
+        .diff-btn-hard:hover { background: rgba(233, 69, 96, 0.25); border-color: rgba(233, 69, 96, 0.8); }
+        .diff-icon { font-size: 32px; flex-shrink: 0; }
+        .diff-name { font-family: 'Orbitron', sans-serif; font-size: 18px; font-weight: 700; letter-spacing: 2px; }
+        .diff-desc { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 3px; }
+
+        /* ============================================ */
+        /* CUSTOMIZATION / SKIN SHOP */
+        /* ============================================ */
+        #customizeScreen.hidden { display: none !important; }
+
+        .skin-section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            letter-spacing: 3px;
+            margin: 18px 0 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .skin-section-title::before, .skin-section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255,255,255,0.15);
+        }
+        .skin-section-title.free-title  { color: #00ff88; }
+        .skin-section-title.paid-title  { color: #ffd700; }
+
+        .skin-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 6px;
+        }
+
+        .skin-card {
+            width: 72px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            position: relative;
+        }
+        .skin-preview {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            border: 2px solid rgba(255,255,255,0.15);
+            background: rgba(15,52,96,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .skin-card:hover .skin-preview { border-color: rgba(255,255,255,0.5); transform: translateY(-2px); }
+        .skin-card.selected .skin-preview { border-color: #fff; box-shadow: 0 0 14px rgba(255,255,255,0.5); }
+        .skin-card.locked .skin-preview { filter: brightness(0.4); cursor: default; }
+        .skin-card.locked:hover .skin-preview { transform: none; border-color: rgba(255,255,255,0.15); }
+
+        .skin-canvas { border-radius: 8px; }
+
+        .skin-label {
+            font-size: 10px;
+            color: rgba(255,255,255,0.6);
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            text-align: center;
+        }
+        .skin-card.selected .skin-label { color: #fff; }
+
+        .skin-price {
+            font-size: 11px;
+            color: #ffd700;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+        .skin-price.owned { color: #00ff88; }
+
+        .lock-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 22px;
+            pointer-events: none;
+        }
+
+        .shop-coins-bar {
+            background: rgba(255,215,0,0.1);
+            border: 1px solid rgba(255,215,0,0.3);
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            color: #ffd700;
+            margin-bottom: 4px;
+            display: inline-block;
+        }
+
         @media (hover: none) and (pointer: coarse) {
             #touchControls {
                 display: flex !important;
@@ -700,7 +829,80 @@
         </div>
         <div class="menu-container">
             <button class="menu-btn" id="playBtn">Play Game</button>
+            <button class="menu-btn menu-btn-secondary" id="customizeBtn">Customize</button>
             <button class="menu-btn menu-btn-secondary" id="controlsBtn">Controls</button>
+        </div>
+    </div>
+
+    <!-- Difficulty Screen -->
+    <div id="difficultyScreen" class="hidden" style="
+        position:fixed; top:0; left:0; width:100%; height:100%; z-index:150;
+        display:flex; flex-direction:column; justify-content:center; align-items:center;
+        background:rgba(10,10,15,0.95); backdrop-filter:blur(10px);
+    ">
+        <div style="
+            background:linear-gradient(135deg,#16213e 0%,#0f3460 100%);
+            border:3px solid rgba(233,69,96,0.5); border-radius:20px;
+            padding:40px; max-width:520px; width:90%; text-align:center;
+            box-shadow:0 10px 50px rgba(0,0,0,0.8);
+        ">
+            <div style="font-family:'Orbitron',sans-serif; font-size:28px; font-weight:900; color:#e94560; margin-bottom:10px; text-shadow:0 0 10px rgba(233,69,96,0.8);">SELECT DIFFICULTY</div>
+            <div style="color:rgba(255,255,255,0.5); font-size:14px; margin-bottom:30px; letter-spacing:1px;">Choose your challenge</div>
+            <div style="display:flex; flex-direction:column; gap:16px;">
+                <button class="diff-btn" id="easyBtn" data-diff="easy">
+                    <span class="diff-icon">🌿</span>
+                    <div class="diff-info">
+                        <div class="diff-name">EASY</div>
+                        <div class="diff-desc">7 lives · Slower traps · Forgiving</div>
+                    </div>
+                </button>
+                <button class="diff-btn diff-btn-medium" id="mediumBtn" data-diff="medium">
+                    <span class="diff-icon">⚔️</span>
+                    <div class="diff-info">
+                        <div class="diff-name">MEDIUM</div>
+                        <div class="diff-desc">5 lives · Normal speed · Classic</div>
+                    </div>
+                </button>
+                <button class="diff-btn diff-btn-hard" id="hardBtn" data-diff="hard">
+                    <span class="diff-icon">💀</span>
+                    <div class="diff-info">
+                        <div class="diff-name">HARD</div>
+                        <div class="diff-desc">3 lives · Faster traps · Brutal</div>
+                    </div>
+                </button>
+            </div>
+            <button class="menu-btn menu-btn-secondary" id="diffBackBtn" style="margin-top:20px;">Back</button>
+        </div>
+    </div>
+
+    <!-- Customize / Skin Shop Screen -->
+    <div id="customizeScreen" class="hidden" style="
+        position:fixed; top:0; left:0; width:100%; height:100%; z-index:150;
+        display:flex; flex-direction:column; justify-content:center; align-items:center;
+        background:rgba(10,10,15,0.95); backdrop-filter:blur(10px); overflow-y:auto;
+    ">
+        <div style="
+            background:linear-gradient(135deg,#16213e 0%,#0f3460 100%);
+            border:3px solid rgba(233,69,96,0.5); border-radius:20px;
+            padding:30px 28px; max-width:540px; width:92%; text-align:center;
+            box-shadow:0 10px 50px rgba(0,0,0,0.8); margin: 20px 0;
+        ">
+            <div style="font-family:'Orbitron',sans-serif; font-size:24px; font-weight:900; color:#e94560; margin-bottom:4px; text-shadow:0 0 10px rgba(233,69,96,0.8);">SKIN SHOP</div>
+            <div style="color:rgba(255,255,255,0.4); font-size:12px; margin-bottom:12px; letter-spacing:1px;">Collect coins in-game to unlock premium skins</div>
+
+            <!-- Coin balance -->
+            <div class="shop-coins-bar">🪙 <span id="shopCoinCount">0</span> coins</div>
+
+            <!-- FREE SKINS -->
+            <div class="skin-section-title free-title">✦ FREE SKINS ✦</div>
+            <div class="skin-grid" id="freeSkinGrid"></div>
+
+            <!-- PREMIUM SKINS -->
+            <div class="skin-section-title paid-title">★ PREMIUM SKINS ★</div>
+            <div style="color:rgba(255,215,0,0.5); font-size:11px; margin-bottom:10px;">Earn coins by collecting them in every level!</div>
+            <div class="skin-grid" id="paidSkinGrid"></div>
+
+            <button class="menu-btn" id="saveCosmeticBtn" style="margin-top:20px;">Save & Back</button>
         </div>
     </div>
     
@@ -724,6 +926,10 @@
                 <div class="stat-item">
                     <span class="stat-label">DEATHS</span>
                     <span class="stat-value" id="deathCounter">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">MODE</span>
+                    <span class="stat-value" id="diffDisplay">—</span>
                 </div>
             </div>
         </div>
@@ -762,5 +968,6 @@
     <div id="toast" class="toast"></div>
     
     <script src="game.js"></script>
+    <script src="levels.js"></script>
 </body>
 </html>
