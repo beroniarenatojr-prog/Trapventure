@@ -92,12 +92,12 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            background: rgba(10, 10, 15, 0.8);
+            background: rgba(10, 10, 15, 0.95);
             backdrop-filter: blur(10px);
         }
         
         #homepage.hidden {
-            display: none;
+            display: none !important;
         }
         
         .logo-container {
@@ -250,7 +250,7 @@
         }
         
         #gameContainer.active {
-            display: flex;
+            display: flex !important;
         }
         
         #gameCanvas {
@@ -627,52 +627,294 @@
         /* ============================================ */
         /* RESPONSIVE */
         /* ============================================ */
+        /* RESPONSIVE */
+        /* ============================================ */
         @media (max-width: 768px) {
+            body { 
+                overflow-y: auto;
+                overflow-x: hidden;
+            }
+            
+            /* Homepage */
             .game-logo {
-                font-size: 48px;
+                font-size: 36px;
+                letter-spacing: 2px;
             }
             .game-subtitle {
-                font-size: 16px;
+                font-size: 12px;
+                letter-spacing: 1.5px;
+            }
+            .menu-container {
+                gap: 14px;
             }
             .menu-btn {
-                font-size: 20px;
-                padding: 18px 40px;
+                font-size: 15px;
+                padding: 13px 28px;
+                letter-spacing: 1px;
             }
             .menu-btn-secondary {
-                font-size: 16px;
-                padding: 12px 30px;
+                font-size: 13px;
+                padding: 10px 22px;
+            }
+            
+            /* Game UI - Optimized for 412x732 */
+            #ui {
+                top: 6px;
+                left: 6px;
+                right: 6px;
             }
             #title {
-                font-size: 24px;
+                font-size: 15px;
+                margin-bottom: 4px;
+                letter-spacing: 1.5px;
             }
             #stats {
-                font-size: 14px;
-                padding: 8px 15px;
-                flex-wrap: wrap;
-                gap: 10px;
+                font-size: 9px;
+                padding: 4px 6px;
+                flex-wrap: nowrap;
+                gap: 3px;
+                overflow-x: auto;
+                border-radius: 6px;
+            }
+            .stat-item {
+                gap: 3px;
+                flex-shrink: 0;
+            }
+            .stat-label {
+                font-size: 8px;
             }
             .stat-value {
-                font-size: 16px;
+                font-size: 11px;
             }
             .heart {
-                font-size: 16px;
+                font-size: 11px;
+            }
+            
+            /* Top buttons - Compact for 412px width */
+            #pauseBtn {
+                top: 6px;
+                right: 6px;
+                font-size: 11px;
+                padding: 5px 10px;
+                border-radius: 6px;
+            }
+            #musicBtn {
+                top: 6px;
+                right: 65px;
+                font-size: 15px;
+                padding: 5px 8px;
+                min-width: 38px;
+                border-radius: 6px;
+            }
+            #restartBtn {
+                top: 45px;
+                right: 6px;
+                font-size: 13px;
+                padding: 7px 12px;
+                border-radius: 6px;
+            }
+            
+            /* Touch controls - Optimized for 412px width */
+            #touchControls {
+                bottom: 10px;
+                padding: 0 10px;
             }
             .touch-btn {
-                min-width: 70px;
-                min-height: 70px;
-                font-size: 24px;
+                min-width: 56px;
+                min-height: 56px;
+                font-size: 19px;
+                padding: 11px;
+                border-radius: 11px;
+                border-width: 2px;
             }
+            .touch-btn-small {
+                min-width: 48px;
+                min-height: 48px;
+                font-size: 17px;
+            }
+            .btn-group {
+                gap: 9px;
+            }
+            
+            /* Modals - Fit 412px width */
             .modal-content {
-                padding: 30px 20px;
+                padding: 20px 14px;
+                max-width: 94%;
+                border-radius: 16px;
             }
             .modal-title {
-                font-size: 28px;
+                font-size: 21px;
+                margin-bottom: 14px;
+            }
+            .modal-text {
+                font-size: 14px;
+                margin-bottom: 18px;
+                line-height: 1.5;
             }
             .stat-row {
-                font-size: 16px;
+                font-size: 13px;
+                margin: 7px 0;
             }
             .stat-icon {
-                font-size: 22px;
+                font-size: 17px;
+            }
+            .modal-buttons {
+                gap: 11px;
+            }
+            
+            /* Difficulty screen */
+            .diff-btn {
+                padding: 11px 14px;
+            }
+            .diff-icon {
+                font-size: 26px;
+            }
+            .diff-name {
+                font-size: 15px;
+            }
+            .diff-desc {
+                font-size: 10px;
+            }
+            
+            /* Skin shop */
+            .skin-card {
+                width: 62px;
+            }
+            .skin-preview {
+                width: 52px;
+                height: 52px;
+            }
+            .skin-label {
+                font-size: 8.5px;
+            }
+            .skin-price {
+                font-size: 9.5px;
+            }
+        }
+
+        /* Portrait mobile - vertical layout optimization (412x732) */
+        @media (max-width: 768px) and (orientation: portrait) {
+            .game-logo {
+                font-size: 34px;
+            }
+            .game-subtitle {
+                font-size: 11px;
+            }
+            #title {
+                font-size: 14px;
+            }
+            #stats {
+                font-size: 8.5px;
+                padding: 3px 5px;
+            }
+            .stat-value {
+                font-size: 10px;
+            }
+            #touchControls {
+                bottom: 8px;
+            }
+            .touch-btn {
+                min-width: 54px;
+                min-height: 54px;
+                font-size: 18px;
+            }
+            .touch-btn-small {
+                min-width: 46px;
+                min-height: 46px;
+                font-size: 16px;
+            }
+        }
+
+        /* Landscape mobile - horizontal layout optimization */
+        @media (max-width: 1024px) and (orientation: landscape) {
+            #ui {
+                top: 4px;
+                left: 4px;
+                right: 4px;
+            }
+            #title {
+                font-size: 13px;
+                margin-bottom: 2px;
+            }
+            #stats {
+                font-size: 8px;
+                padding: 3px 6px;
+            }
+            .stat-value {
+                font-size: 10px;
+            }
+            #pauseBtn {
+                top: 4px;
+                right: 4px;
+                font-size: 10px;
+                padding: 4px 9px;
+            }
+            #musicBtn {
+                top: 4px;
+                right: 60px;
+                font-size: 13px;
+                padding: 4px 7px;
+            }
+            #touchControls {
+                bottom: 4px;
+                padding: 0 6px;
+            }
+            .touch-btn {
+                min-width: 48px;
+                min-height: 48px;
+                font-size: 17px;
+                padding: 9px;
+            }
+            .touch-btn-small {
+                min-width: 42px;
+                min-height: 42px;
+                font-size: 15px;
+            }
+            .btn-group {
+                gap: 7px;
+            }
+        }
+        
+        /* Very small screens (under 400px) */
+        @media (max-width: 400px) {
+            .game-logo {
+                font-size: 30px;
+            }
+            .menu-btn {
+                font-size: 13px;
+                padding: 11px 22px;
+            }
+            #stats {
+                font-size: 8px;
+            }
+            .stat-value {
+                font-size: 9px;
+            }
+        }
+        
+        /* Specific optimization for 412x732 screens */
+        @media (min-width: 400px) and (max-width: 420px) and (min-height: 720px) and (max-height: 750px) {
+            .game-logo {
+                font-size: 35px;
+                margin-bottom: 8px;
+            }
+            .logo-container {
+                margin-bottom: 40px;
+            }
+            .menu-btn {
+                font-size: 15px;
+                padding: 14px 30px;
+            }
+            #gameCanvas {
+                border-width: 2px;
+                border-radius: 8px;
+            }
+            #touchControls {
+                bottom: 12px;
+            }
+            .touch-btn {
+                min-width: 58px;
+                min-height: 58px;
             }
         }
         

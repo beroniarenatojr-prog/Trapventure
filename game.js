@@ -19,12 +19,31 @@ const resumeBtn = document.getElementById('resumeBtn');
 const mainMenuBtn = document.getElementById('mainMenuBtn');
 const musicBtn = document.getElementById('musicBtn');
 
-// Responsive canvas sizing
+// Responsive canvas sizing - optimized for 412x732 mobile
 function resizeCanvas() {
-    const maxWidth = window.innerWidth - 40;
-    const maxHeight = window.innerHeight - 200;
-    const aspectRatio = 16 / 9;
+    const isMobile = window.innerWidth <= 768;
+    const isLandscape = window.innerWidth > window.innerHeight;
     
+    let maxWidth, maxHeight;
+    
+    if (isMobile) {
+        if (isLandscape) {
+            // Landscape mobile: use most of screen, leave room for UI
+            maxWidth = window.innerWidth - 16;
+            maxHeight = window.innerHeight - 100;
+        } else {
+            // Portrait mobile (412x732): optimized spacing
+            maxWidth = window.innerWidth - 16; // 396px usable width
+            maxHeight = window.innerHeight - 240; // Leave room for UI (80px top) + controls (160px bottom)
+        }
+    } else {
+        // Desktop
+        maxWidth = window.innerWidth - 40;
+        maxHeight = window.innerHeight - 200;
+    }
+    
+    // Use 4:3 aspect ratio for better mobile fit
+    const aspectRatio = isMobile && !isLandscape ? 4 / 3 : 16 / 9;
     let width = Math.min(maxWidth, 800);
     let height = width / aspectRatio;
     
@@ -39,6 +58,9 @@ function resizeCanvas() {
 
 resizeCanvas();
 window.addEventListener('resize', resizeCanvas);
+window.addEventListener('orientationchange', () => {
+    setTimeout(resizeCanvas, 100); // delay for orientation change to complete
+});
 
 // Particle system for background
 function createParticles() {
@@ -2005,4 +2027,9 @@ saveCosmeticBtn.addEventListener('click', () => {
 // ============================================
 // START GAME
 // ============================================
+
+// Ensure homepage is visible on load
+showHomepage();
+
+// Start the game loop
 gameLoop();
