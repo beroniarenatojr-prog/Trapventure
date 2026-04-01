@@ -19,41 +19,32 @@ const resumeBtn = document.getElementById('resumeBtn');
 const mainMenuBtn = document.getElementById('mainMenuBtn');
 const musicBtn = document.getElementById('musicBtn');
 
-// Responsive canvas sizing - optimized for 412x732 mobile
+// Responsive canvas sizing - FULLSCREEN for mobile
 function resizeCanvas() {
     const isMobile = window.innerWidth <= 768;
     const isLandscape = window.innerWidth > window.innerHeight;
     
-    let maxWidth, maxHeight;
-    
     if (isMobile) {
-        if (isLandscape) {
-            // Landscape mobile: use most of screen, leave room for UI
-            maxWidth = window.innerWidth - 16;
-            maxHeight = window.innerHeight - 100;
-        } else {
-            // Portrait mobile (412x732): optimized spacing
-            maxWidth = window.innerWidth - 16; // 396px usable width
-            maxHeight = window.innerHeight - 240; // Leave room for UI (80px top) + controls (160px bottom)
-        }
+        // MOBILE: Fill entire screen
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
     } else {
-        // Desktop
-        maxWidth = window.innerWidth - 40;
-        maxHeight = window.innerHeight - 200;
+        // Desktop: maintain aspect ratio with margins
+        const maxWidth = window.innerWidth - 40;
+        const maxHeight = window.innerHeight - 200;
+        const aspectRatio = 16 / 9;
+        
+        let width = Math.min(maxWidth, 800);
+        let height = width / aspectRatio;
+        
+        if (height > maxHeight) {
+            height = maxHeight;
+            width = height * aspectRatio;
+        }
+        
+        canvas.width = width;
+        canvas.height = height;
     }
-    
-    // Use 4:3 aspect ratio for better mobile fit
-    const aspectRatio = isMobile && !isLandscape ? 4 / 3 : 16 / 9;
-    let width = Math.min(maxWidth, 800);
-    let height = width / aspectRatio;
-    
-    if (height > maxHeight) {
-        height = maxHeight;
-        width = height * aspectRatio;
-    }
-    
-    canvas.width = width;
-    canvas.height = height;
 }
 
 resizeCanvas();
@@ -2029,7 +2020,16 @@ saveCosmeticBtn.addEventListener('click', () => {
 // ============================================
 
 // Ensure homepage is visible on load
-showHomepage();
+document.addEventListener('DOMContentLoaded', () => {
+    showHomepage();
+});
+
+// Also call immediately in case DOM is already loaded
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', showHomepage);
+} else {
+    showHomepage();
+}
 
 // Start the game loop
 gameLoop();

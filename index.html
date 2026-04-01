@@ -92,12 +92,13 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            background: rgba(10, 10, 15, 0.95);
+            background: rgba(10, 10, 15, 0.98);
             backdrop-filter: blur(10px);
         }
         
         #homepage.hidden {
             display: none !important;
+            visibility: hidden;
         }
         
         .logo-container {
@@ -240,37 +241,67 @@
         /* GAME CONTAINER */
         /* ============================================ */
         #gameContainer {
-            position: relative;
-            max-width: 100vw;
-            max-height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
             display: none;
-            flex-direction: column;
-            align-items: center;
             z-index: 10;
         }
         
         #gameContainer.active {
-            display: flex !important;
+            display: block !important;
+        }
+        
+        @media (min-width: 769px) {
+            #gameContainer {
+                position: relative;
+                max-width: 100vw;
+                max-height: 100vh;
+                display: none;
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            #gameContainer.active {
+                display: flex !important;
+            }
         }
         
         #gameCanvas {
             display: block;
             background: rgba(15, 52, 96, 0.3);
-            border: 3px solid rgba(233, 69, 96, 0.5);
-            border-radius: 10px;
-            box-shadow: 
-                0 0 30px rgba(233, 69, 96, 0.3),
-                inset 0 0 50px rgba(0, 0, 0, 0.5);
+            border: none;
+            box-shadow: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        @media (min-width: 769px) {
+            #gameCanvas {
+                position: relative;
+                width: auto;
+                height: auto;
+                border: 3px solid rgba(233, 69, 96, 0.5);
+                border-radius: 10px;
+                box-shadow: 
+                    0 0 30px rgba(233, 69, 96, 0.3),
+                    inset 0 0 50px rgba(0, 0, 0, 0.5);
+            }
         }
         
         /* ============================================ */
-        /* IN-GAME UI */
+        /* IN-GAME UI - Positioned as overlay on fullscreen canvas */
         /* ============================================ */
         #ui {
-            position: absolute;
-            top: 15px;
-            left: 15px;
-            right: 15px;
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            right: 10px;
             color: #fff;
             font-family: 'Orbitron', sans-serif;
             text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.9);
@@ -356,9 +387,9 @@
         }
         
         #pauseBtn {
-            position: absolute;
-            top: 15px;
-            right: 15px;
+            position: fixed;
+            top: 10px;
+            right: 10px;
             background: rgba(233, 69, 96, 0.8);
             border: 2px solid rgba(255, 255, 255, 0.5);
             border-radius: 8px;
@@ -380,9 +411,9 @@
         }
         
         #musicBtn {
-            position: absolute;
-            top: 15px;
-            right: 100px;
+            position: fixed;
+            top: 10px;
+            right: 90px;
             background: rgba(15, 52, 96, 0.8);
             border: 2px solid rgba(255, 255, 255, 0.5);
             border-radius: 8px;
@@ -404,16 +435,16 @@
         }
         
         /* ============================================ */
-        /* TOUCH CONTROLS */
+        /* TOUCH CONTROLS - Fixed position overlay */
         /* ============================================ */
         #touchControls {
-            position: absolute;
-            bottom: 30px;
+            position: fixed;
+            bottom: 20px;
             left: 0;
             right: 0;
             display: none;
             justify-content: space-between;
-            padding: 0 30px;
+            padding: 0 20px;
             z-index: 20;
         }
         
@@ -464,9 +495,9 @@
         }
         
         #restartBtn {
-            position: absolute;
-            top: 70px;
-            right: 30px;
+            position: fixed;
+            top: 60px;
+            right: 20px;
             background: linear-gradient(135deg, rgba(233, 69, 96, 0.9) 0%, rgba(199, 44, 65, 0.9) 100%);
             border: 3px solid rgba(255, 255, 255, 0.6);
             border-radius: 10px;
@@ -716,24 +747,24 @@
             
             /* Touch controls - Optimized for 412px width */
             #touchControls {
-                bottom: 10px;
-                padding: 0 10px;
+                bottom: 8px;
+                padding: 0 8px;
             }
             .touch-btn {
-                min-width: 56px;
-                min-height: 56px;
-                font-size: 19px;
-                padding: 11px;
-                border-radius: 11px;
+                min-width: 60px;
+                min-height: 60px;
+                font-size: 20px;
+                padding: 12px;
+                border-radius: 12px;
                 border-width: 2px;
             }
             .touch-btn-small {
-                min-width: 48px;
-                min-height: 48px;
-                font-size: 17px;
+                min-width: 52px;
+                min-height: 52px;
+                font-size: 18px;
             }
             .btn-group {
-                gap: 9px;
+                gap: 10px;
             }
             
             /* Modals - Fit 412px width */
